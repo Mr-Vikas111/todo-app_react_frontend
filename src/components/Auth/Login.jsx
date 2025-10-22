@@ -3,13 +3,15 @@ import { Button,
     FormControl, 
     FormErrorMessage, 
     Heading, Input, 
-    useColorModeValue 
+    useColorModeValue, 
+    useToast
 } from '@chakra-ui/react'
 
 import { useForm } from 'react-hook-form'
 
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggler } from '../Theme/ThemeToggler';
+import { useAuth } from '../../hooks/useAuth';
 
 export const Login = () => {
     const {
@@ -21,9 +23,26 @@ export const Login = () => {
 
     const navigate = useNavigate();
 
-    const onSubmit = (values) =>{
+    const {login} = useAuth();
+
+    const toast = useToast();
+
+    const onSubmit = async (values) =>{
         console.log(values)
+        try {
+            await login(values.username, values.password)
+        } catch (error){
+
+            console.log("errors", error)
+            toast({
+                title: "Invalid username or password",
+                status:"error",
+                isClosable: true,
+                duration: 1500
+            })
+        }
     }
+   
 
   return <Flex height="100vh" align="center" justifyContent="center">
     <Flex
@@ -35,20 +54,20 @@ export const Login = () => {
     >
         <Heading mb={6}>Login</Heading>
         <form onSubmit={handleSubmit(onSubmit)}> 
-            <FormControl isInvalid={errors.email}>
+            <FormControl isInvalid={errors.username}>
                 <Input
-                placeholder='Email'
+                placeholder='Username'
                 background = {useColorModeValue('gray.300','gray.600')}
-                type="email"
+                type="username"
                 size="lg"
                 mt={6}
-                {...register("email",{
+                {...register("username",{
                     required: "This is requored field"
                 })}
                 />
 
                 <FormErrorMessage>
-                    {errors.email && errors.email.message}
+                    {errors.username && errors.username.message}
                 </FormErrorMessage>
 
             </FormControl>
